@@ -1,0 +1,6 @@
+This project includes material from cognizant-ai-labs/agentic-web
+(https://github.com/cognizant-ai-labs/agentic-web), licensed under the
+Apache License 2.0: the agentify-website skill and browser runtime
+(skills/agentify-website, site/runtime), the starter site (site/, from
+examples/marrow_point_pizza_agentified) and the docs in docs/.
+Vendored from upstream commit f8a4713 (1 Dec 2026).

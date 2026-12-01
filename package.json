@@ -1,0 +1,13 @@
+{
+  "name": "open-agentic-web-challenge",
+  "private": true,
+  "description": "Gokul's entry for the Open Agentic Web Challenge (Cognizant, Devpost)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node skills/agentify-website/scripts/serve_site.mjs site --host localhost --port 8080",
+    "test": "node --test \"site/tests/*.test.mjs\"",
+    "build:network": "node skills/agentify-website/scripts/build_network.mjs"
+  },
+  "license": "Apache-2.0"
+}
