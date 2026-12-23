@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rain Date: move the wedding, keep every supplier</title>
+    <meta name="description" content="When a wedding has to move, Rain Date holds one new date with every supplier, or with none of them.">
+    <link rel="icon" href="favicon.svg">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <strong>Rain Date</strong>
+      <nav><a href="#proof">Test results</a><a href="judges.html">Judge guide</a><button id="start-again" class="quiet" type="button">Start again</button></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Your wedding has to move. Hold one new date with every supplier, or none.</h1>
+        <p>A storm has closed the venue on <s id="old-date"></s>. Four suppliers are already paid. Rain Date asks each one's own website for free dates, then holds one with all of them. If any says no, it releases the rest.</p>
+        <p class="tag">Demo wedding and demo businesses, none of them real. No AI key needed.</p>
+      </section>
+
+      <section aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask your suppliers</h2>
+        <p>Each site gets this request and nothing else: “Which dates are free, and what does moving cost?” with a random demo code. No names or contact details.</p>
+        <ul id="requests"></ul>
+        <button id="ask-all" type="button">Ask all four</button>
+      </section>
+
+      <section aria-labelledby="dates-title">
+        <h2 id="dates-title">Dates that work</h2>
+        <p id="verdict" role="status"></p>
+        <ul id="blockers"></ul>
+        <div class="scroll" tabindex="0" role="region" aria-label="Dates by supplier"><table id="dates"><thead></thead><tbody></tbody></table></div>
+        <p class="limits"><span>Untick any date that doesn't suit you.</span> <label>Highest moving cost, in US dollars <input id="max-cost" type="number" min="0" step="50" value="1000" inputmode="numeric"></label></p>
+      </section>
+
+      <section id="hold" aria-labelledby="hold-title">
+        <h2 id="hold-title"></h2>
+        <ul id="knots"></ul>
+        <div id="outcome" role="status" tabindex="-1"></div>
+        <button id="hold-all" type="button">Hold with all four</button>
+        <button id="release-all" type="button" class="quiet">Release this date</button>
+        <label id="demo-switch"><input type="checkbox" id="lose-date" checked> Demo: let another couple take the photographer's date while I'm holding</label>
+      </section>
+
+      [[assistant]]
+
+      <section id="proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">What happened in 200 simulated moves</h2>
+        <p>We made suppliers refuse, go silent or lose the date midway, using the suppliers' real server code.</p>
+        <dl id="proof-numbers">
+          <div><dt>Shown as held when it wasn't</dt><dd data-result="wronglyShownAsHeld"></dd></div>
+          <div><dt>Only some suppliers holding when Rain Date stopped</dt><dd data-result="partialWhenItStopped"></dd></div>
+          <div><dt>Still so after 15 minutes</dt><dd data-result="partialAfter15Minutes"></dd></div>
+          <div><dt>Still so after 48 hours</dt><dd data-result="partialAfter48Hours"></dd></div>
+        </dl>
+        <p>The leftovers come from a supplier that never answers a release, or a tab closed for good. No planner can prevent that across separate businesses, so every hold ends by itself. <a href="results.json">See every result</a>.</p>
+      </section>
+    </main>
+    <footer>All four suppliers are demo businesses, not real ones. <a href="https://github.com/Gokuljawahar/open-agentic-web-challenge">Source code and supplier kit</a></footer>
+  </body>
+</html>

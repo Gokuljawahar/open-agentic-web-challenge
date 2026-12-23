@@ -1,0 +1,94 @@
+{
+ "moves": 200,
+ "allHeld": 16,
+ "wronglyShownAsHeld": 0,
+ "partialWhenItStopped": 49,
+ "partialAfter15Minutes": 16,
+ "partialAfter48Hours": 0,
+ "byFault": {
+  "none": {
+   "moves": 16,
+   "allHeld": 16,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "refuses": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "silent before holding": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "silent after holding": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "date lost midway": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "extension fails": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "extension answer lost": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "release fails once": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "release never answers": {
+   "moves": 17,
+   "allHeld": 0,
+   "partialWhenItStopped": 17,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "extended, then never releases": {
+   "moves": 16,
+   "allHeld": 0,
+   "partialWhenItStopped": 16,
+   "partialAfter15Minutes": 16,
+   "partialAfter48Hours": 0
+  },
+  "tab closed, reopened": {
+   "moves": 16,
+   "allHeld": 0,
+   "partialWhenItStopped": 0,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  },
+  "tab closed, never reopened": {
+   "moves": 16,
+   "allHeld": 0,
+   "partialWhenItStopped": 16,
+   "partialAfter15Minutes": 0,
+   "partialAfter48Hours": 0
+  }
+ }
+}

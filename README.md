@@ -1,70 +1,65 @@
-# Open Agentic Web Challenge — working repo
+# Rain Date
 
-Gokul Jawahar's entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/)
-(Cognizant × Devpost). **Deadline: 11 Jan 2027, 9:30 PM IST.**
+When a wedding has to move, Rain Date asks each supplier's own website for free dates, then
+holds one date with **all of them or none of them**.
 
-> **Status: base template.** `site/` currently holds the upstream Little Oven Pizza agentified
-> example as a working baseline. It will be replaced by our own project once the idea is locked.
+An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+Every business, date and price is invented. The no-key demo works without an AI provider.
 
-## What's here
+## Five separate sites
 
-| Path | What it is |
+| Folder | What it is |
 |---|---|
-| `site/` | The open agentic website that gets deployed (HTML/CSS/JS + agent network JSON + browser runtime) |
-| `site/agent-manifest.json` | Public manifest: entry agent (`front_man`), network file, LLM router defaults, linking |
-| `site/*.network.json` | The agent network (data only: agents, instructions, tools) — must contain no secrets |
-| `site/runtime/` | Browser runtime that executes the network with the visitor's own LLM key |
-| `site/site-actions.js` | Site functions exposed to the agents as tools (read / write / irreversible) |
-| `site/tests/` | Node tests with a scripted model (no LLM calls) |
-| `skills/agentify-website/` | Upstream skill a coding agent follows to agentify a site |
-| `docs/` | MVP spec, quickstart and LLM provider notes (vendored from upstream) |
+| `rain-date/` | The couple's site. `mover.js` runs the holds; `trust.js` checks everything suppliers send. |
+| `kit/` | The supplier kit: page, assistant, hold window, and a small server with one calendar. |
+| `suppliers/` | One settings file for each supplier: venue, caterer, band and photographer. |
+| `shared/` | Files copied into every site. |
+| `tests/` | Rules, dishonest suppliers, 200 simulated moves, and a browser run of the demo. |
+| `skills/`, `conformance/`, `docs/` | Copied from the [official repository](https://github.com/cognizant-ai-labs/agentic-web). |
 
-## Prerequisites
+`site/` still holds the original pizza example and is not part of Rain Date.
 
-- Node.js **22+** (`nvm install 22`)
-- Git
-- An LLM to test with — any of:
-  - **Connect with OpenRouter** button in the site's settings panel (free `:free` model, no key to copy; use `http://localhost`)
-  - **Otari** — registrants can claim free credits (first 100) via the voucher sent to participants; redeem on the otari.ai billing page
-  - **Ollama** locally: `ollama pull gemma4:e4b`, Provider URL `http://127.0.0.1:11434/v1` (local testing only)
+## How the hold works
 
-## Run locally
+1. Rain Date makes a secret release key for each supplier and saves it before asking.
+2. The couple confirms in each supplier's own window. Each hold starts at 15 minutes.
+3. When all four agree, each hold is lengthened to 48 hours and checked again. Only then does the page say "held".
+4. If anyone refuses, changes the fee or goes silent, every supplier is released, including one whose answer was lost.
+5. A release that arrives before its hold blocks that hold.
 
-```bash
-npm run dev     # serves site/ at http://localhost:8080
-npm test        # runs the site's Node tests (no LLM calls)
+**What this can't promise.** Four separate servers can't act at the same instant. If a supplier
+never answers a release, or the tab is closed for good, some holds stay until they end by
+themselves: 15 minutes, or 48 hours once lengthened. The page never calls such a date held.
+
+The AI assistant can read the page, question a supplier after a consent card, and propose a
+date the couple confirms. It has no tool to hold, release or change the couple's limits.
+
+## Run it
+
+Node.js 22 or newer. No packages to install.
+
+```shell
+npm run dev        # builds and serves http://localhost:8800 (suppliers on 8801 to 8804)
+npm test           # rules, dishonest suppliers and 200 simulated moves
+npm run simulate   # rewrites the results shown on the site
+npm run check      # the official check, while npm run dev is running
 ```
 
-Open the page, expand **⚙ AI model settings**, connect a provider, then **Save and start**.
+`tests/browser/story.mjs` also needs `playwright-core` and Microsoft Edge.
+
+## Add your own supplier
+
+Copy a file in `suppliers/`, change its name, dates and fees, and add its id to the list in
+`tools/build.mjs`. The sample calendar in `kit/server/calendar.mjs` is for demos: a real
+business would read its own calendar there and check who is asking before it holds a date.
 
 ## Deploy
 
-Every push to `main` runs the tests and publishes `site/` to GitHub Pages
-(`.github/workflows/pages.yml`). Enable once: **Settings → Pages → Source: GitHub Actions**.
-
-## Submission checklist
-
-- [ ] Public URL of the agentic site (GitHub Pages)
-- [ ] Conforming public `.json` agent network + runtime + chat interface + BYOK settings
-- [ ] Agents act on the site; optionally call / are called by other agentic sites
-- [ ] Text description of features
-- [ ] Demo video < 2 min on YouTube, running in a browser, narrated by me (no AI voice, no copyrighted music)
-- [ ] Screenshots
-- [ ] If using Otari: account email + one problem faced and how Otari could improve
-- [ ] Judges' note: "⚙ AI model settings → Connect with OpenRouter (free)"
-
-## Keeping upstream in sync
-
-Upstream changes often. To refresh the runtime/skill:
-
-```bash
-git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
-cp -R /tmp/agentic-web/skills/agentify-website skills/
-cp -R /tmp/agentic-web/skills/agentify-website/runtime/. site/runtime/
-npm test
+```shell
+node tools/build.mjs --cloud <your workers.dev subdomain>
+npx wrangler deploy -c dist/venue.wrangler.json   # then caterer, band, photographer, planner
 ```
 
 ## License
 
-Apache-2.0. Includes upstream material from
-[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) — see `NOTICE`.
+Apache-2.0. Includes material from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web); see `NOTICE`.

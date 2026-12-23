@@ -1,0 +1,4 @@
+{ "id": "venue", "name": "Saltmarsh Hall", "job": "Venue", "port": 8801, "color": "#1f6f64",
+  "offers": "wedding receptions in a waterside hall for up to 120 guests",
+  "terms": "Your deposit moves with you once. The fee covers staff and re-letting the old date.",
+  "free": [true, true, true, false, true, true], "feesCents": [30000, 30000, 30000, 30000, 45000, 45000] }
