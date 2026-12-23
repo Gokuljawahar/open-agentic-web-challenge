@@ -1,0 +1,4 @@
+{ "id": "caterer", "name": "Copper Ladle", "job": "Caterer", "port": 8802, "color": "#a3441f",
+  "offers": "wedding meals cooked on site, with menus for most diets",
+  "terms": "Your deposit moves with you. The fee covers fresh food already ordered.",
+  "free": [true, true, false, true, true, false], "feesCents": [18000, 18000, 18000, 18000, 18000, 18000] }

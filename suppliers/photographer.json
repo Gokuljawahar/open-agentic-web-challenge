@@ -1,0 +1,4 @@
+{ "id": "photographer", "name": "Juniper Frame", "job": "Photographer", "port": 8804, "color": "#8a2c52",
+  "offers": "full-day wedding photography by one photographer",
+  "terms": "One photographer, so one wedding a day. The fee covers a second planning visit.",
+  "free": [false, true, true, true, true, false], "feesCents": [9500, 9500, 9500, 9500, 9500, 9500] }

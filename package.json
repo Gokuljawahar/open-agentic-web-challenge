@@ -3,11 +3,15 @@
   "private": true,
   "description": "Gokul's entry for the Open Agentic Web Challenge (Cognizant, Devpost)",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "node skills/agentify-website/scripts/serve_site.mjs site --host localhost --port 8080",
-    "test": "node --test \"site/tests/*.test.mjs\"",
-    "build:network": "node skills/agentify-website/scripts/build_network.mjs"
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs && node tools/dev.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "simulate": "node tests/simulate.mjs --write rain-date/public/results.json",
+    "check": "node conformance/check_site.mjs http://localhost:8800/ --local-site"
   },
   "license": "Apache-2.0"
 }

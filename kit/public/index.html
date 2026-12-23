@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>[[name]] · [[job]]</title>
+    <meta name="description" content="[[name]]: [[offers]]. Demo business, not real.">
+    <link rel="icon" href="favicon.svg">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="supplier.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header><strong>[[name]]</strong><span>[[job]] · demo business, not real</span></header>
+    <main>
+      <h1>[[headline]]</h1>
+      <h2>Moving your booking</h2>
+      <p id="terms"></p>
+      <ul id="dates" aria-label="Dates"><li>Loading dates…</li></ul>
+      [[assistant]]
+      <p class="small">[[name]] is a demo business, invented for the <a href="[[planner]]/">Rain Date</a> demo. Its calendar, server and assistant are its own. <a href="https://github.com/Gokuljawahar/open-agentic-web-challenge/tree/rain-date/kit">Copy this supplier kit</a>.</p>
+    </main>
+  </body>
+</html>

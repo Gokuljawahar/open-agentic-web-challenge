@@ -43,10 +43,16 @@ On sites built with the agentify-website skill, including the examples in this r
 pasting the key is enough: the panel fills in the Model and Provider URL above, including
 the EU Provider URL for an EU key.
 
-**Connect with Otari.** On those sites, the `⚙ AI model settings` panel also has a `Connect with Otari` button. The visitor signs in to otari.ai, picks a workspace
-and approves a key for the site, with nothing to copy. The panel saves the key and fills in
+**Connect with Otari.** On those sites, the `⚙ AI model settings` panel also has
+`Connect with Otari (US)` and `Connect with Otari (EU)` buttons. The visitor picks the
+region their account is in, signs in to otari.ai, picks a workspace and approves a key for
+the site, with nothing to copy. The panel saves the key and fills in
 `alibaba/qwen3.8-flash` and the Provider URL of the key's region. The site owner registers
 nothing: the site's address is its client ID. Things to know:
+
+- **Pick your account's region.** Each region has its own sign-in, so use the button for
+  the region your account was created in. A key from the EU region starts with
+  `otk_v1_eu_`.
 
 - **The visitor sets the limits.** The consent screen suggests a $5 spending limit and a
   30-day expiry, and the visitor can change or remove either before approving. The key is
@@ -77,7 +83,8 @@ Things to know:
   Look for `"type": "chat"` and `tools` in `supported_parameters`.
 - **Some models fail on every request.** With `alibaba/qwen3-14b` and
   `alibaba/qwen3-30b-a3b`, every chat fails with
-  `LLM HTTP 400: This model's maximum context length is 40960 tokens. However, you requested 40960 output tokens ...`.
+  `... refused the request (HTTP 400). It said: "This model's maximum context length is 40960 tokens."`
+  The chat's ⚙ Developer trace shows the provider's whole reply.
   The site doesn't set an output limit (`max_tokens`), and for these models the request
   then asks for the model's whole context window as output. That leaves no room for the
   prompt. Other models with the same window, such as `alibaba/qwen3-32b`, don't have this

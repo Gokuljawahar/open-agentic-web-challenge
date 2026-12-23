@@ -1,0 +1,4 @@
+{ "id": "band", "name": "The Late Ferries", "job": "Band", "port": 8803, "color": "#5b3f8c",
+  "offers": "live music for weddings, from the first dance to the last song",
+  "terms": "No fee to move once. Later dates cost more because we travel in from a tour.",
+  "free": [false, true, true, false, true, true], "feesCents": [0, 0, 0, 0, 12000, 12000] }
