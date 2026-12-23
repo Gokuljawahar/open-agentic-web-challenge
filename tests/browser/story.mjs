@@ -1,23 +1,27 @@
 // Drives the built sites in Microsoft Edge. Needs `node tools/dev.mjs` running and
 // playwright-core. Usage: node tests/browser/story.mjs [folder for screenshots]
+// Set RAIN_DATE_SUBDOMAIN to test the live sites instead.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 const shots = process.argv[2];
+const subdomain = process.env.RAIN_DATE_SUBDOMAIN;
+const IDS = { 8800: "rain-date", 8801: "rain-date-venue", 8802: "rain-date-caterer", 8803: "rain-date-band", 8804: "rain-date-photographer" };
+const site = port => (subdomain ? `https://${IDS[port]}.${subdomain}.workers.dev` : `http://localhost:${port}`);
 const browser = await chromium.launch({ channel: "msedge" });
 
 async function open(viewport = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(15000);
   const errors = [];
   ctx.on("page", w => w.on("pageerror", e => errors.push(e.message)));
   page.on("pageerror", e => errors.push(e.message));
   const phase = want => page.waitForFunction(w => document.querySelector("#hold").dataset.phase === w, want);
   const shot = name => shots && page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
-  await page.goto("http://localhost:8800/");
+  await page.goto(`${site(8800)}/`);
   const ask = async () => { await page.click("#ask-all"); await page.waitForSelector(".total button:not([disabled])"); };
-  const start = async n => { await page.locator(".total button").nth(n).click(); const [w] = await Promise.all([ctx.waitForEvent("page"), page.click("#hold-all")]); w.setDefaultTimeout(8000); return w; };
-  const confirm = async (w, port) => { await w.waitForURL(`**/localhost:${port}/**`); await w.click("button:has-text('Hold this date')"); };
+  const start = async n => { await page.locator(".total button").nth(n).click(); const [w] = await Promise.all([ctx.waitForEvent("page"), page.click("#hold-all")]); w.setDefaultTimeout(15000); return w; };
+  const confirm = async (w, port) => { await w.waitForURL(`${site(port)}/**`); await w.click("button:has-text('Hold this date')"); };
   return { ctx, page, errors, phase, shot, ask, start, confirm, outcome: () => page.innerText("#outcome") };
 }
 
@@ -46,7 +50,7 @@ const scenarios = {
   async "window closed halfway"() {
     const t = await open(); await t.ask();
     const w = await t.start(0);
-    await t.confirm(w, 8801); await w.waitForURL("**/localhost:8802/**"); await w.close();
+    await t.confirm(w, 8801); await w.waitForURL(`${site(8802)}/**`); await w.close();
     await t.phase("released");
     assert.match(await t.outcome(), /window was closed/);
     return t;
@@ -54,7 +58,7 @@ const scenarios = {
   async "page reloaded halfway"() {
     const t = await open(); await t.ask();
     const w = await t.start(0);
-    await t.confirm(w, 8801); await w.waitForURL("**/localhost:8802/**"); await t.page.reload();
+    await t.confirm(w, 8801); await w.waitForURL(`${site(8802)}/**`); await t.page.reload();
     await t.phase("released");
     assert.match(await t.outcome(), /page closed before/);
     return t;
@@ -69,7 +73,7 @@ const scenarios = {
   async "nothing is contacted before asking, and a low limit blocks every date"() {
     const t = await open({ width: 390, height: 800 });
     const outside = [];
-    t.page.on("request", r => { if (!r.url().startsWith("http://localhost:8800")) outside.push(r.url()); });
+    t.page.on("request", r => { if (!r.url().startsWith(site(8800))) outside.push(r.url()); });
     await t.page.reload(); await t.page.waitForTimeout(1200);
     assert.deepEqual(outside, []);
     await t.ask();
