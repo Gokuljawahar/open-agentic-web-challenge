@@ -7,5 +7,6 @@ export const DIALOGS = {
 export function reviewDetails(action, args) {
   const reason = App.page.problem(args.date);
   if (reason) return { refusal: reason };
+  if (App.page.picked === args.date) return { refusal: "This date is already picked, and nothing is held. Only the couple can hold it, with the \"Hold with all four\" button on the page." };
   return { "New date": longDate(args.date), "Cost to move": money(App.page.rows().find(r => r.date === args.date).totalCents) };
 }

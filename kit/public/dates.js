@@ -1,5 +1,6 @@
 // Reads this supplier's calendar. The page, the assistant and other sites all use it.
 import { SUPPLIER } from "./config.js";
+import { money } from "./format.js";
 
 const api = op => new URL(`./api/${op}`, import.meta.url).href;
 
@@ -14,7 +15,7 @@ export async function readFreeDates({ demo } = {}) {
   const response = await fetch(`${api("dates")}?demo=${encodeURIComponent(code)}`);
   const answer = await response.json();
   if (!answer.ok) return answer;
-  return { ...answer, job: SUPPLIER.job, terms: SUPPLIER.terms, currency: "USD", note: "Sample data. Fees are in cents." };
+  return { ...answer, dates: answer.dates.map(d => ({ ...d, fee: d.feeCents ? money(d.feeCents) : "no fee" })), job: SUPPLIER.job, terms: SUPPLIER.terms, currency: "USD", note: "Sample data. Tell people the fee in dollars, as in fee." };
 }
 
 export async function sendHold(body) {
@@ -25,7 +26,7 @@ export async function sendHold(body) {
 export function datesAction() {
   return {
     name: "get_free_dates",
-    description: `Read which dates ${SUPPLIER.name} has free, the fee to move a booking to each (feeCents, in US cents) and its moving terms. Call it before answering about dates or fees. If the request gives a demo code, pass it as demo. Changes nothing and holds nothing.`,
+    description: `Read which dates ${SUPPLIER.name} has free, the fee to move a booking to each (fee, in US dollars) and its moving terms. Call it before answering about dates or fees. If the request gives a demo code, pass it as demo. Changes nothing and holds nothing.`,
     effect: "read",
     inputSchema: {
       type: "object", additionalProperties: false,
