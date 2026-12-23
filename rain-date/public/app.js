@@ -4,7 +4,9 @@ import { longDate, money, shortDate } from "./format.js";
 import { HoldWindows, supplierClient } from "./hold-windows.js";
 import { Mover, compareDates } from "./mover.js";
 
-const SAVED = "rain-date-attempt";
+const SAVED = "rain-date-attempt"; // Unfinished or held dates, kept after the tab closes.
+const PAGE = "rain-date-page"; // What this tab shows, kept over a reload, such as after saving an AI key.
+const ALREADY_PICKED = "This date was already picked, and nothing is held. Only the couple can hold it, with the \"Hold with all four\" button.";
 const $ = selector => document.querySelector(selector);
 const el = (tag, text = "", className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
 const name = id => SUPPLIERS.find(s => s.id === id).name;
@@ -18,9 +20,13 @@ function newDemoCode() {
 export class Planner {
   constructor() {
     let saved = null;
+    let page = null;
     try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* Start fresh. */ }
-    this.load(demoDates(saved?.demo) && saved.attempt?.entries?.length === SUPPLIERS.length ? saved.demo : newDemoCode());
-    this.saved = saved?.demo === this.demo ? saved.attempt : null;
+    try { page = JSON.parse(sessionStorage.getItem(PAGE)); } catch { /* Start fresh. */ }
+    if (!demoDates(saved?.demo) || saved.attempt?.entries?.length !== SUPPLIERS.length) saved = null;
+    this.load(saved?.demo || (demoDates(page?.demo) ? page.demo : newDemoCode()));
+    this.saved = saved?.attempt || null;
+    if (page?.demo === this.demo) this.restore(page);
   }
 
   load(demo) {
@@ -53,6 +59,23 @@ export class Planner {
         await this.clients[last.id].takeForDemo(this.attempt.date);
       },
     });
+  }
+
+  /** Show again what this tab showed before a reload. Suppliers still check every hold. */
+  restore(page) {
+    this.answers = page.answers;
+    this.allowed = new Set(page.allowed);
+    this.maxCents = page.maxCents;
+    this.loseDate = page.loseDate;
+    if (page.picked && this.rows().find(r => r.date === page.picked)?.works) this.picked = page.picked;
+    $("#max-cost").value = this.maxCents === null ? "" : this.maxCents / 100;
+    $("#lose-date").checked = this.loseDate;
+  }
+
+  remember() {
+    try {
+      sessionStorage.setItem(PAGE, JSON.stringify({ demo: this.demo, answers: this.answers, allowed: [...this.allowed], maxCents: this.maxCents, picked: this.picked, loseDate: $("#lose-date").checked }));
+    } catch { /* A reload then starts fresh. */ }
   }
 
   rows() {
@@ -91,6 +114,7 @@ export class Planner {
   pick(date) {
     const reason = this.problem(date);
     if (reason) return { ok: false, reason };
+    if (this.picked === date) return { ok: true, picked: date, next: ALREADY_PICKED };
     this.picked = date;
     this.attempt = null;
     this.render();
@@ -157,20 +181,22 @@ export class Planner {
     localStorage.removeItem(SAVED);
     this.load(newDemoCode());
     $("#lose-date").checked = true;
+    $("#max-cost").value = this.maxCents / 100;
     this.render();
   }
 
   state() {
     return {
-      demoCode: this.demo, sampleData: true, weddingDateLost: this.oldDate, datesTheCoupleAllows: [...this.allowed], highestMovingCostCents: this.maxCents,
+      demoCode: this.demo, sampleData: true, weddingDateLost: this.oldDate, datesTheCoupleAllows: [...this.allowed], highestMovingCost: this.maxCents === null ? "no limit" : money(this.maxCents),
       suppliers: SUPPLIERS.map(s => ({ name: s.name, job: s.job, site: s.origin, answered: Boolean(this.answers[s.id]) })),
-      dates: this.allAnswered ? this.rows().map(r => ({ ...r, blockers: r.blockers.map(b => `${name(b.id)}: ${b.why}`) })) : "Not known. The couple has not asked every supplier yet with the \"Ask all four\" button.",
+      dates: this.allAnswered ? this.rows().map(({ totalCents, ...r }) => ({ ...r, totalMovingCost: totalCents === null ? null : money(totalCents), blockers: r.blockers.map(b => `${name(b.id)}: ${b.why}`) })) : "Not known. The couple has not asked every supplier yet with the \"Ask all four\" button.",
       picked: this.picked,
-      hold: this.attempt ? { date: this.attempt.date, phase: this.attempt.phase, stoppedBy: this.attempt.failedId ? name(this.attempt.failedId) : null, totalCents: this.attempt.totalCents ?? null } : null,
+      hold: this.attempt ? { date: this.attempt.date, phase: this.attempt.phase, stoppedBy: this.attempt.failedId ? name(this.attempt.failedId) : null, totalMovingCost: this.attempt.totalCents ? money(this.attempt.totalCents) : null } : null,
     };
   }
 
   render() {
+    this.remember();
     $("#old-date").textContent = longDate(this.oldDate);
     this.renderAsk();
     this.renderDates();
@@ -302,6 +328,7 @@ if (typeof document !== "undefined") {
     App.page.maxCents = Number.isFinite(dollars) && dollars >= 0 ? Math.round(dollars * 100) : null;
     App.page.render();
   });
+  $("#lose-date").addEventListener("change", () => App.page.remember());
   App.page.render();
   App.page.resume();
   fetch("results.json").then(r => r.json()).then(r => {

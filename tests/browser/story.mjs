@@ -63,6 +63,20 @@ const scenarios = {
     assert.match(await t.outcome(), /page closed before/);
     return t;
   },
+  async "a reload, such as after saving an AI key, keeps the dates, limit and pick"() {
+    const t = await open(); await t.ask();
+    await t.page.fill("#max-cost", "900");
+    await t.page.locator(".total button").nth(1).click();
+    const before = await t.page.innerText("#dates");
+    await t.page.reload();
+    assert.equal(await t.page.innerText("#dates"), before);
+    assert.equal(await t.page.inputValue("#max-cost"), "900");
+    assert.match(await t.page.innerText("#hold-title"), /27 February|\d+ \w+ 20/);
+    await t.page.click("#start-again");
+    assert.equal(await t.page.inputValue("#max-cost"), "1000");
+    assert.equal(await t.page.locator(".total button").count(), 0);
+    return t;
+  },
   async "couple says no in a window"() {
     const t = await open(); await t.ask();
     const w = await t.start(0);
